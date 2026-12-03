@@ -11,16 +11,19 @@ def index():
     return render_template("index.html")
 
 
-@app.route("/emotionDetector", methods=["POST"])
+@app.route("/emotionDetector", methods=["GET", "POST"])
 def detect_emotion():
     """Analyze submitted text and return a readable emotion summary."""
-    text_to_analyze = (
-        request.form.get("statement")
-        or request.form.get("textToAnalyze")
-        or request.json.get("textToAnalyze", "") if request.is_json else
-        request.form.get("statement") or request.form.get("textToAnalyze")
-    )
-    text_to_analyze = (text_to_analyze or "").strip()
+    if request.is_json:
+        payload = request.get_json(silent=True) or {}
+        text_to_analyze = payload.get("textToAnalyze", "")
+    else:
+        text_to_analyze = (
+            request.values.get("statement")
+            or request.values.get("textToAnalyze")
+            or ""
+        )
+    text_to_analyze = text_to_analyze.strip()
 
     if not text_to_analyze:
         return "Invalid text! Please try again!", 400
